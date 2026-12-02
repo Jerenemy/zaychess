@@ -1,99 +1,120 @@
 # Zaychess
 
-A Java-based Chess application with local, AI, and online multiplayer modes.
+A Java chess application with local play, AI matches, and online matchmaking.
 
 ## 🚀 Features
 
-*   **Local PvP**: Play hot-seat chess on a single computer. Board flips between turns.
-*   **Play vs Computer**: Challenge the integrated **Serendipity** chess engine.
-*   **Online Multiplayer**: Connect to the central Relay Server for automatic matchmaking.
-*   **Save/Load**: Save your game state and resume later.
-*   **Move History**: View and navigate through past moves with undo/redo.
-*   **Drag-and-Drop Gameplay**: Smooth piece movement with visual feedback and snap-back animations.
-*   **Smart Selection**: Click-to-move or drag-to-move, with intelligent highlight clearing.
-*   **Load Game vs AI**: Resume saved games against the engine.
-*   **Robust Undo/Redo**: Fully supported in Local and AI modes (undoes both moves in AI games).
-*   **UCI Save Format**: Standardized game saving compatible with chess tools.
-*   **Visual Highlights**:
-    *   Last move highlighting (yellow)
-    *   Check highlighting (red)
-    *   Checkmate highlighting (dark red)
-    *   Legal move indicators on piece selection
-*   **Custom Game Over Dialog**: Styled dialog with Rematch and Return to Menu options.
-*   **Themeable Board**: Customizable colors via `BoardTheme.java`.
+### Game Modes
+- **Local Game (Hot-seat)** with automatic board flip between turns.
+- **ZayBot (Serendipity engine)** with side selection and adjustable strength.
+- **Online Multiplayer** via relay-server queue matchmaking.
+- **Load Saved Games** and continue either **vs Human** or **vs AI**.
+
+### New Gameplay Features
+- **Draw Offers** with accept/decline flow (local and online).
+- **Resign System** with confirmation dialog.
+- **Rematch System** from the Game Over dialog, including synchronized online rematch requests.
+- **Expanded game-over detection**: checkmate, stalemate, draw by agreement, threefold repetition, insufficient material, and 50-move rule.
+
+### AI Improvements
+- **Difficulty slider 0-10** with custom behavior at lower levels.
+- **Level 0 (Passive)**: prioritizes quiet, non-capturing play when possible.
+- **Level 1 (Aggressive)**: prioritizes captures when possible.
+- **Level 2**: mixed passive/aggressive behavior.
+- **Level 3**: mixed passive/normal/aggressive behavior.
+- Improved passive/aggressive move selection to avoid weak random fallback behavior.
+- Engine restart/fallback handling for resilience during failures.
+
+### UX / UI
+- **Drag-and-drop and click-to-move** input.
+- **Snap-back drag animation** for invalid drops.
+- **Promotion overlay** for choosing promotion piece.
+- **Highlights** for last move, legal targets, check, and checkmate.
+- **Captured Pieces Panel** with live material advantage score.
+- **Move List Panel** with SAN move log.
+- **Undo/Redo** support in local and AI games (AI mode handles both sides correctly).
+- **Interactive main menu toy pieces** (drag/toss/click-to-cycle-color).
+- **Styled overlays** for loading, draw offers, resignation, and game over.
+
+### Audio
+- Sound effects for move, capture, check, castle, promotion, UI click, and game over.
+- Pre-cached SFX playback for lower latency.
+- Bluetooth keep-alive audio workaround to reduce missed first sounds on wireless devices.
+
+### Save / Load
+- Saves to `.chesslog` using UCI move notation.
+- Load replay reconstructs move types (castling, en passant, promotion, captures) from board state.
 
 ## 📁 Project Structure
 
-*   **`Chess/src/com/jeremyzay/zaychess`**: Main application code (MVC architecture).
-*   **`relay-server/`**: Node.js relay server for online matchmaking.
+- **`Chess/src/com/jeremyzay/zaychess`**: Main application code (MVC-style structure).
+- **`relay-server/`**: Node.js relay server for queue-based multiplayer matchmaking.
 
 ## 🛠️ Build & Run
 
 ### Prerequisites
-*   **Java JDK 17+**
-*   **Node.js** (for Relay Server)
+- **Java JDK 17+**
+- **Node.js** (only needed if you run the relay server yourself)
 
-### Building
+### Build
 ```bash
 ./build.sh
 ```
 
-### Running the App
+### Run
 ```bash
 ./run.sh
 ```
 
 Or manually:
 ```bash
-java --add-modules=jdk.incubator.vector -cp bin:Chess/engines/Serendipity.jar com/jeremyzay/zaychess/App
+java --add-modules=jdk.incubator.vector -cp bin:Chess/engines/Serendipity.jar com.jeremyzay.zaychess.App
 ```
 
-### Environment Variables
+### Environment Variable
+
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `ZAYCHESS_RELAY_SERVER` | Override the relay server IP | `172.104.31.166` |
+| `ZAYCHESS_RELAY_SERVER` | Override relay server host/IP | `172.104.31.166` |
 
-## 🖥️ Server Management (pm2)
+## 🌐 Multiplayer
 
-The relay server runs on a Linux VPS. Use **pm2** to manage it.
+1. Start the relay server.
+2. Launch the app and click **Multiplayer**.
+3. Wait in queue until another player joins.
 
-### Start the Server
+## 🖥️ Relay Server (pm2)
+
+Start:
 ```bash
-pm2 start chess/zaychess/relay-server/server.js --name zaychess-relay
+pm2 start relay-server/server.js --name zaychess-relay
 ```
 
-### Other pm2 Commands
+Useful commands:
 ```bash
-pm2 status              # Check if running
-pm2 logs zaychess-relay # View logs
+pm2 status
+pm2 logs zaychess-relay
 pm2 restart zaychess-relay
 pm2 stop zaychess-relay
 ```
 
-### Auto-Start on Reboot
+Enable auto-start:
 ```bash
 pm2 startup
-# Run the command it outputs, then:
 pm2 save
 ```
 
-### Firewall
-Ensure port 8080 is open:
+Open firewall port:
 ```bash
 sudo ufw allow 8080/tcp
 ```
 
-## 🌐 Multiplayer Guide
-
-1.  Ensure the relay server is running (`pm2 status`).
-2.  Launch the app and click **"Online Matchmaking"**.
-3.  Wait for another player to connect – the server pairs you automatically.
 
 ## 🚧 Roadmap
 
 - [x] Undo move against AI
 - [x] Drag-and-Drop Support
-- [ ] Scaled difficulty AI
+- [x] Scaled difficulty AI
 - [x] Captured pieces display
 - [x] Improve UI of captured pieces panel
 - [x] Modern UI with unified "squircle" buttons
